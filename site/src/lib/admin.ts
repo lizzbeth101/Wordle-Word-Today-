@@ -23,11 +23,15 @@ function cfg(ctx: { locals: any }) {
   if (!e.GITHUB_TOKEN || !e.GITHUB_REPO) throw new Error('Publishing is not configured: set GITHUB_TOKEN and GITHUB_REPO (owner/repo) in Cloudflare Pages.');
   return { api: e.GITHUB_API || 'https://api.github.com', token: e.GITHUB_TOKEN, repo: e.GITHUB_REPO, branch: e.GITHUB_BRANCH || 'main', path: e.ANSWERS_PATH || 'src/data/answers.json' };
 }
+let lastTarget = '';
 const gh = (c: ReturnType<typeof cfg>, init: RequestInit = {}) =>
-  fetch(`${c.api}/repos/${c.repo}/contents/${c.path}`, { ...init, headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'wordle-word-today-admin', 'X-GitHub-Api-Version': '2022-11-28', ...(init.headers || {}) } });
+  (lastTarget = `${c.repo}@${c.branch}:${c.path}`, fetch(`${c.api}/repos/${c.repo}/contents/${c.path}${init.method === 'PUT' ? '' : '?ref=' + encodeURIComponent(c.branch)}`, { ...init, headers: { Authorization: `Bearer ${c.token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'wordle-word-today-admin', 'X-GitHub-Api-Version': '2022-11-28', ...(init.headers || {}) } }));
 
 async function parse(r: Response) {
-  if (!r.ok) throw new Error(`GitHub read failed (${r.status}). Check GITHUB_REPO / GITHUB_TOKEN / branch.`);
+  if (!r.ok) {
+    let why = ''; try { why = ((await r.json()) as any).message || ''; } catch {}
+    throw new Error(`GitHub read failed (${r.status}${why ? ': ' + why : ''}). Looked for "${lastTarget}". A 404 usually means a wrong ANSWERS_PATH (e.g. your project is in a "site/" folder, so use site/src/data/answers.json), a wrong GITHUB_BRANCH/GITHUB_REPO, or a token without access to this repo.`);
+  }
   const j: any = await r.json();
   return { list: JSON.parse(b64dec(j.content)) as Puzzle[], sha: j.sha as string };
 }
