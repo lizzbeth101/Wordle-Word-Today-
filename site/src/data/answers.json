@@ -17,6 +17,23 @@
     "example": "The garden featured a large agave with thick, pointed leaves."
   },
   {
+    "date": "2026-12-11",
+    "puzzle": 2003,
+    "answer": "ZILCH",
+    "difficulty": "Medium",
+    "difficulty_comment": "ZILCH was a tricky answer, mainly because of its unusual starting letter Z and the less familiar combination of consonants at the end. Although the word is relatively short and contains no repeated letters, its informal, slang-based meaning may have caught some players off guard. Those unfamiliar with the expression might have struggled to identify it even after revealing several correct letters.",
+    "hint1": "1 vowel (I)",
+    "hint2": "Z",
+    "hint3": "H",
+    "hint4": "",
+    "hint5": "I",
+    "hint6": "Nothing at all, zero, or no amount of something. It is an informal word used to describe having or receiving absolutely nothing.",
+    "hint7": "This informal word is often used in expressions such as \"I got zilch\" to mean that someone received nothing.This informal word is often used in expressions such as \"I got zilch\" to mean that someone received nothing.",
+    "definition": "Zilch (noun) is an informal English word meaning absolutely nothing, zero, or a complete absence of something. It is commonly used in casual conversation to emphasize that someone has received, achieved, or possesses nothing at all. For example, saying that someone knows zilch about a particular subject means they have no knowledge of it. The word is often used humorously or emphatically in everyday expressions and is similar in meaning to terms such as zero, nil, zip, and nada. Although its exact origin is uncertain, zilch became popular in American slang during the mid-20th century.",
+    "part_of_speech": "Noun (informal): Something that amounts to nothing; zero or no quantity at all.",
+    "example": "Despite their efforts, the team achieved zilch in the competition."
+  },
+  {
     "date": "2026-12-10",
     "puzzle": 2000,
     "answer": "SAPPY",
