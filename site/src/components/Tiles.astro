@@ -1,7 +1,0 @@
----
-interface Props { word: string; revealed?: boolean; size?: 'md' | 'sm'; id?: string; }
-const { word, revealed = false, size = 'md', id } = Astro.props;
----
-<div class="grid grid-cols-5 gap-1.5 sm:gap-2" data-tiles id={id} data-word={word}>
-  {[...word].map((ch) => <div class={`tile ${size === 'sm' ? 'tile-sm' : 'tile-md'} ${revealed ? 'tile-revealed' : ''}`} data-l={ch} aria-hidden={revealed ? undefined : 'true'}>{revealed ? ch : '?'}</div>)}
-</div>
