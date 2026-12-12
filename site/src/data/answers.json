@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-12",
+    "puzzle": 2002,
+    "answer": "AGAVE",
+    "difficulty": "Hard",
+    "difficulty_comment": "AGAVE was a particularly challenging answer because of its relatively uncommon usage and unfamiliar letter combinations. According to the NYT's internal paid testers, it scored an average of 5.3 out of 6 guesses, making it a very difficult puzzle. The three vowels, especially the repeated A, added another layer of difficulty, as players don't often expect repeated vowels when guessing. Those unfamiliar with the agave plant may also have struggled to recognize the word, even after uncovering several green and yellow letters.",
+    "hint1": "3 vowels (A & E)",
+    "hint2": "A",
+    "hint3": "E",
+    "hint4": "Yes, A appears twice",
+    "hint5": "G",
+    "hint6": "A spiky, desert-growing succulent plant, famous for being used to make tequila and sweet syrup.",
+    "hint7": "This plant belongs to the same family as asparagus and is especially common in Mexico.",
+    "definition": "Agave (noun) refers to a group of succulent plants native mainly to Mexico and other warm, dry regions of the Americas. Agave plants are characterized by their thick, fleshy leaves, which grow in a circular arrangement and often have sharp, pointed tips and spiny edges. They are well adapted to dry environments because they store water in their leaves, allowing them to survive with little rainfall. Agave is widely valued for its many uses, including the production of tequila and mezcal from certain species, as well as agave syrup, a natural sweetener used in food and beverages. Some varieties are also used to make natural fibers for ropes, mats, and textiles, while others are cultivated as ornamental plants in gardens and landscapes.",
+    "part_of_speech": "Noun – a type of succulent plant with thick, pointed leaves.",
+    "example": "The garden featured a large agave with thick, pointed leaves."
+  },
+  {
     "date": "2026-12-10",
     "puzzle": 2000,
     "answer": "SAPPY",
