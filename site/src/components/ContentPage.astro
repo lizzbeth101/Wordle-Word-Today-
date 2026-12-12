@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+interface Props { page: { title: string; html: string }; description: string; nav?: string; path: string; }
+const { page, description, nav = '', path } = Astro.props;
+---
+<Layout title={`${page.title} | Wordle Word Today`} description={description} nav={nav} path={path}>
+  <section class="py-8 sm:py-12">
+    <h1 class="font-display mx-auto max-w-3xl text-center text-[clamp(2rem,7vw,3.4rem)] font-black leading-tight">{page.title}</h1>
+    <div class="mx-auto mt-6 max-w-3xl rounded-3xl border border-[var(--line)] bg-white p-5 sm:p-8">
+      <div class="prose-page" set:html={page.html}></div>
+    </div>
+    <p class="mt-8 text-center"><a href="/#answer" class="focus-ring inline-flex rounded-full bg-[var(--forest)] px-5 py-3 text-sm font-bold text-white">← Back to Today's Answer</a></p>
+  </section>
+</Layout>

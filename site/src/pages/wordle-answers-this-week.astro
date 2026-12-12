@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PuzzleTable from '../components/PuzzleTable.astro';
+import { siteToday, getRange, addDays, fmtMedium } from '../lib/puzzles';
+const t = siteToday();
+const start = addDays(t, -6);                       // rolling last 7 days, including today
+const rows = getRange(start, t, t);
+---
+<Layout title={`Wordle Answers This Week – Last 7 Days (${fmtMedium(start)} – ${fmtMedium(t)})`} description={`Every Wordle answer from the last 7 days, ${fmtMedium(start)} to ${fmtMedium(t)}, newest first with difficulty ratings. Updated daily.`} nav="archive" path="/wordle-answers-this-week">
+  <section class="py-8">
+    <p class="text-center text-sm font-bold uppercase tracking-widest text-[var(--wordle-green)]">Rolling 7 days</p>
+    <h1 class="font-display mt-1 text-center text-[clamp(2rem,7vw,3.4rem)] font-black leading-tight">Wordle Answers This Week</h1>
+    <p class="mx-auto mt-3 max-w-2xl text-center leading-relaxed text-[#4B4B4B]">The last seven days of Wordle answers, {fmtMedium(start)} to {fmtMedium(t)}. This page updates automatically every day.</p>
+    <div class="mt-6"><PuzzleTable rows={rows} today={t} title="Last 7 Days" search={false} /></div>
+    <nav class="mt-6 flex flex-wrap justify-center gap-3 text-sm font-bold" aria-label="Related pages">
+      <a class="focus-ring rounded-full bg-[var(--forest)] px-4 py-2 text-white" href="/archive">Full Archive</a>
+      <a class="focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-4 py-2 text-[var(--forest)]" href="/yesterday">Yesterday</a>
+      <a class="focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-4 py-2 text-[var(--forest)]" href="/#answer">Today's Answer</a>
+    </nav>
+  </section>
+</Layout>

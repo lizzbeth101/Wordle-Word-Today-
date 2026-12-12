@@ -1,0 +1,63 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { DIFFICULTIES } from '../../lib/puzzles';
+const inp = 'w-full rounded-xl border border-[var(--line)] bg-[var(--cream)] px-3 py-2.5 text-sm outline-none focus:border-[var(--forest)]';
+const lab = 'block text-xs font-bold uppercase tracking-wide text-[#666]';
+---
+<Layout title="Admin | Wordle Word Today" description="Admin" noindex path="/admin">
+  <section id="login" class="mx-auto max-w-sm py-16">
+    <h1 class="font-display text-center text-3xl font-black">Admin</h1>
+    <form id="login-form" class="mt-6 rounded-3xl border border-[var(--line)] bg-white p-5">
+      <label class={lab} for="pw">Password</label>
+      <input id="pw" type="password" required autofocus autocomplete="current-password" class={`${inp} mt-1`} />
+      <p id="login-err" class="mt-2 text-sm font-bold text-[var(--red)]"></p>
+      <button class="focus-ring mt-4 w-full rounded-full bg-[var(--forest)] py-2.5 text-sm font-bold text-white">Sign in</button>
+    </form>
+  </section>
+  <section id="app" hidden class="py-8">
+      <h1 class="font-display text-center text-[clamp(2rem,7vw,3rem)] font-black">Admin</h1>
+      <p class="mt-2 text-center text-sm text-[#666]">Publish saves <code>src/data/answers.json</code> to GitHub and Cloudflare Pages redeploys (usually 1–2 minutes). Site date today: <strong id="site-today">…</strong></p>
+
+      <form id="f" method="post" action="/admin/preview" target="_blank" class="mt-6 rounded-3xl border border-[var(--line)] bg-white p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="form-title" class="font-display text-2xl font-black">New puzzle</h2><button type="button" id="btn-reset" class="focus-ring hidden rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Cancel editing</button></div>
+        <input type="hidden" name="originalDate" id="originalDate" /><input type="hidden" name="password" id="pw-hidden" />
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div><label class={lab} for="date">Date</label><input class={inp} id="date" name="date" type="date" required /></div>
+          <div><label class={lab} for="puzzle">Puzzle number</label><input class={inp} id="puzzle" name="puzzle" type="number" min="1" required /></div>
+          <div><label class={lab} for="answer">Answer word</label><input class={`${inp} uppercase tracking-[0.2em]`} id="answer" name="answer" required maxlength="5" minlength="5" pattern="[A-Za-z]{5}" autocomplete="off" /></div>
+          <div><label class={lab} for="difficulty">Difficulty</label><select class={inp} id="difficulty" name="difficulty">{DIFFICULTIES.map((d) => <option selected={d === 'Medium'}>{d}</option>)}</select></div>
+        </div>
+        <div class="mt-4"><label class={lab} for="difficulty_comment">Difficulty comment</label><textarea class={inp} id="difficulty_comment" name="difficulty_comment" rows="2"></textarea></div>
+        <h3 class="mt-6 font-bold">Hints</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          {['Vowels', 'Starts with', 'Ends with', 'Repeated letters?', 'Second letter', 'Meaning', 'Bonus clue'].map((l, i) => <div><label class={lab} for={`hint${i + 1}`}>Hint {i + 1}: {l}</label><input class={inp} id={`hint${i + 1}`} name={`hint${i + 1}`} /></div>)}
+        </div>
+        <h3 class="mt-6 font-bold">Word page (optional)</h3>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">
+          <div class="sm:col-span-2"><label class={lab} for="definition">Definition</label><textarea class={inp} id="definition" name="definition" rows="2"></textarea></div>
+          <div><label class={lab} for="part_of_speech">Part of speech</label><input class={inp} id="part_of_speech" name="part_of_speech" /></div>
+          <div><label class={lab} for="example">Example sentence</label><input class={inp} id="example" name="example" /></div>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="submit" class="focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-5 py-2.5 text-sm font-bold text-[var(--forest)]">Preview homepage</button>
+          <button type="button" id="btn-publish" class="focus-ring rounded-full bg-[var(--forest)] px-6 py-2.5 text-sm font-bold text-white">Publish</button>
+          <span id="status" class="text-sm font-bold" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="mt-8 rounded-3xl border border-[var(--line)] bg-white p-4 sm:p-6">
+        <h2 class="font-display text-2xl font-black">All puzzles</h2>
+        <p class="mt-1 text-sm text-[#666]">Edit to fix a typo, or delete a day. Future-dated entries stay hidden until the first deploy on or after their date.</p>
+        <div class="mt-3 overflow-x-auto"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="border-b border-[var(--line)] text-xs uppercase tracking-wide text-[#777]"><th class="px-2 py-2">Date</th><th class="px-2 py-2">#</th><th class="px-2 py-2">Answer</th><th class="px-2 py-2">Difficulty</th><th class="px-2 py-2"></th></tr></thead><tbody id="list"></tbody></table></div>
+      </div>
+
+      <div class="mt-8 rounded-3xl border border-[var(--line)] bg-white p-4 sm:p-6">
+        <h2 class="font-display text-2xl font-black">Bulk import past answers</h2>
+        <p class="mt-1 text-sm text-[#666]">One per line: <code>YYYY-MM-DD, puzzle#, ANSWER, Difficulty</code>. Existing dates/puzzle numbers are skipped. This keeps the Unused Words page accurate.</p>
+        <textarea id="bulk" rows="5" class={`${inp} mt-3 font-mono`} placeholder="2026-12-08, 1998, EXAMPLE, Medium"></textarea>
+        <button type="button" id="btn-import" class="focus-ring mt-3 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white">Import</button>
+        <p id="import-status" class="mt-2 whitespace-pre-line text-sm font-bold"></p>
+      </div>
+    </section>
+  <script is:inline src="/admin.js" defer></script>
+</Layout>

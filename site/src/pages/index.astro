@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HomeToday from '../components/HomeToday.astro';
+import { siteToday, getLatestTwo, getRows, fmtMedium } from '../lib/puzzles';
+const todayDate = siteToday();
+const { today, yesterday } = getLatestTwo(todayDate);
+const rows = today ? getRows(todayDate) : [];
+const title = today ? `Wordle Word Today – Hints & Answer for Puzzle #${today.puzzle} (${fmtMedium(today.date)})` : 'Wordle Word Today – Daily Wordle Hints & Answers';
+---
+<Layout title={title} description={today ? `Today's Wordle hints and answer for puzzle #${today.puzzle} (${fmtMedium(today.date)}). Reveal clues one at a time, check the difficulty, and see yesterday's answer.` : 'Daily Wordle hints, answers, and strategies.'} path="/" nav="home">
+  {today ? <HomeToday today={today} yesterday={yesterday} rows={rows} todayDate={todayDate} /> : <section class="py-16 text-center"><h1 class="font-display text-4xl font-black">Wordle Word Today</h1><p class="mt-4 text-[#4B4B4B]">No puzzle has been published yet. Check back soon!</p></section>}
+</Layout>
