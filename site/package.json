@@ -1,0 +1,24 @@
+{
+  "name": "wordle-word-today",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler pages dev ./dist",
+    "db:init": "wrangler d1 execute wordle-db --file=./db/schema.sql",
+    "db:seed": "wrangler d1 execute wordle-db --file=./db/seed.sql",
+    "db:init:local": "wrangler d1 execute wordle-db --local --file=./db/schema.sql",
+    "db:seed:local": "wrangler d1 execute wordle-db --local --file=./db/seed.sql"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "astro": "^5.7.0",
+    "tailwindcss": "^3.4.17"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "wrangler": "^3.100.0"
+  }
+}

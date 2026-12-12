@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HomeToday from '../../components/HomeToday.astro';
+import { isAdmin } from '../../lib/auth';
+import { getDB, siteToday, getLatestTwo, getRows, validatePuzzle } from '../../lib/puzzles';
+Astro.response.headers.set('Cache-Control', 'no-store');
+if (!(await isAdmin(Astro))) return Astro.redirect('/admin');
+if (Astro.request.method !== 'POST') return Astro.redirect('/admin');
+const fd = await Astro.request.formData();
+const raw: Record<string, string> = {}; fd.forEach((v, k) => (raw[k] = String(v)));
+const v = validatePuzzle(raw);
+const db = getDB(Astro), t = siteToday(Astro);
+let body = null as null | { draft: any; yesterday: any; rows: any[] };
+if (v.ok) {
+  const { today: cur } = await getLatestTwo(db, t);
+  const base = await getRows(db, t);
+  const rows = [{ date: v.value.date, puzzle: v.value.puzzle, answer: v.value.answer, difficulty: v.value.difficulty }, ...base.filter((r) => r.date !== v.value.date)].sort((a, b) => (a.date < b.date ? 1 : -1));
+  body = { draft: v.value, yesterday: cur && cur.date !== v.value.date ? cur : null, rows };
+}
+---
+<Layout title="Preview | Wordle Word Today" description="Preview" noindex path="/admin/preview">
+  <div class="sticky top-[64px] z-30 mt-2 rounded-xl bg-[var(--yellow)] px-4 py-2 text-center text-sm font-bold">PREVIEW ONLY — this is not published yet. Close this tab and press Publish in Admin to go live.</div>
+  {body ? <HomeToday today={body.draft} yesterday={body.yesterday} rows={body.rows} todayDate={body.draft.date} /> : <p class="py-16 text-center font-bold text-[var(--red)]">{(v as any).error}</p>}
+</Layout>

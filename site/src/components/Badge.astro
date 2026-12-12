@@ -1,0 +1,5 @@
+---
+import { badgeClass } from '../lib/puzzles';
+const { d } = Astro.props;
+---
+<span class={`rounded-full px-2 py-1 text-xs font-bold ${badgeClass(d)}`}>{d}</span>

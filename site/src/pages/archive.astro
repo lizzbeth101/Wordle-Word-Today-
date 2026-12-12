@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PuzzleTable from '../components/PuzzleTable.astro';
+import { getDB, siteToday, getRows, getMonthsWithData, monthUrl, monthName, parts } from '../lib/puzzles';
+const db = getDB(Astro), t = siteToday(Astro);
+const rows = await getRows(db, t);
+const months = await getMonthsWithData(db, t);
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+---
+<Layout title="Wordle Answer Archive – Every Past Wordle Answer | Wordle Word Today" description={`Search every past Wordle answer by date, puzzle number or word. ${rows.length} answers, newest first, with difficulty ratings.`} nav="archive" path="/archive">
+  <section class="py-8">
+    <p class="text-center text-sm font-bold uppercase tracking-widest text-[var(--wordle-green)]">Browse the archive</p>
+    <h1 class="font-display mt-1 text-center text-[clamp(2rem,7vw,3.4rem)] font-black leading-tight">Wordle Answer Archive</h1>
+    <p class="mx-auto mt-3 max-w-2xl text-center leading-relaxed text-[#4B4B4B]">Search by date, puzzle number, or answer. Newest first. Today's answer stays hidden until you reveal it.</p>
+    <div class="mt-6"><PuzzleTable rows={rows} today={t} title="All Wordle Answers" subtitle={`${rows.length} answers`} /></div>
+    <div class="mt-6 rounded-3xl border border-[var(--line)] bg-white p-5">
+      <h2 class="font-display text-center text-2xl font-black">Browse by month</h2>
+      <p class="mt-3 flex flex-wrap justify-center gap-2">{months.map((ym) => { const d = `${ym}-01`; return <a href={monthUrl(d)} class="focus-ring rounded-full bg-[var(--cream-2)] px-3 py-1.5 text-sm font-bold">{monthName(d)} {parts(d).y}</a>; })}</p>
+      <p class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm font-bold text-[var(--forest)]"><a href="/wordle-answers-this-week">This week's answers →</a><a href="/unused-wordle-words">Unused Wordle words →</a><a href="/#answer">Today's answer →</a></p>
+    </div>
+  </section>
+</Layout>

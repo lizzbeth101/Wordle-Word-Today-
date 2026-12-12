@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PuzzleTable from '../components/PuzzleTable.astro';
+import { getDB, siteToday, getRange, parseMonthSlug, monthUrl, addDays } from '../lib/puzzles';
+const db = getDB(Astro), t = siteToday(Astro);
+const m = parseMonthSlug(Astro.params.monthyear ?? '');
+if (!m) return new Response('Not found', { status: 404 });
+if (m.start > t) return new Response('Not found', { status: 404 });
+if (Astro.url.pathname !== monthUrl(m.start)) return Astro.redirect(monthUrl(m.start), 301);
+const rows = await getRange(db, m.start, m.end, t);
+if (!rows.length) return new Response('Not found', { status: 404 });
+const prev = addDays(m.start, -1), next = addDays(m.end, 1);
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+const pill = 'focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-4 py-2 text-[var(--forest)]';
+---
+<Layout title={`Wordle Answers ${m.label} – All ${rows.length} Daily Answers`} description={`Every Wordle answer from ${m.label}: ${rows.length} puzzles from #${rows[rows.length - 1].puzzle} to #${rows[0].puzzle}, with dates and difficulty ratings.`} nav="archive" path={monthUrl(m.start)}>
+  <section class="py-8">
+    <p class="text-center text-sm font-bold uppercase tracking-widest text-[var(--wordle-green)]">Monthly archive</p>
+    <h1 class="font-display mt-1 text-center text-[clamp(2rem,7vw,3.4rem)] font-black leading-tight">Wordle Answers – {m.label}</h1>
+    <div class="mt-6"><PuzzleTable rows={rows} today={t} title={`${m.label} Answers`} subtitle={`${rows.length} puzzles`} search={false} /></div>
+    <nav class="mt-6 flex flex-wrap justify-center gap-3 text-sm font-bold" aria-label="Related pages">
+      <a class="focus-ring rounded-full bg-[var(--forest)] px-4 py-2 text-white" href="/archive">Full Archive</a>
+      <a class={pill} href="/wordle-answers-this-week">This Week</a>
+      <a class={pill} href="/yesterday">Yesterday</a>
+      <a class={pill} href="/#answer">Today's Answer</a>
+    </nav>
+  </section>
+</Layout>
