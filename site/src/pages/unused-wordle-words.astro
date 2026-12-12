@@ -1,11 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getDB, siteToday, getUnused } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const { unused, total } = await getUnused(db, t);
+import { siteToday, getUnused } from '../lib/puzzles';
+const t = siteToday();
+const { unused, total } = getUnused(t);
 const groups: Record<string, string[]> = {};
 unused.forEach((w) => (groups[w[0]] ??= []).push(w));
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 ---
 <Layout title={`Unused Wordle Words – ${unused.length} Words Not Used Yet`} description={`Wordle words that have not been used as an answer yet: ${unused.length} of ${total} candidate words remain. Updated automatically every day.`} nav="archive" path="/unused-wordle-words">
   <section class="py-8">

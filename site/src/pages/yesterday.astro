@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PuzzleBlocks from '../components/PuzzleBlocks.astro';
-import { getDB, siteToday, getLatestTwo, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const { yesterday: y } = await getLatestTwo(db, t);
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+import { siteToday, getLatestTwo, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl } from '../lib/puzzles';
+const t = siteToday();
+const { yesterday: y } = getLatestTwo(t);
 ---
 <Layout title={y ? `Yesterday's Wordle Answer – Puzzle #${y.puzzle} (${fmtMedium(y.date)})` : "Yesterday's Wordle Answer"} description={y ? `Yesterday's Wordle answer and hints for puzzle #${y.puzzle}, ${fmtMedium(y.date)}. Reveal each clue or the full answer at your own pace.` : "Yesterday's Wordle answer."} nav="yesterday" path="/yesterday">
   {y ? <>

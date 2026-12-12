@@ -1,4 +1,5 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import answersJson from '../data/answers.json';
+import pool from '../../public/words.json';
 
 export type Puzzle = {
   date: string; puzzle: number; answer: string; difficulty: string; difficulty_comment: string;
@@ -17,12 +18,11 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 // ---------- environment ----------
-export function getDB(Astro: { locals: any }): D1Database { return Astro.locals.runtime.env.DB; }
-export function getEnv(Astro: { locals: any }): Record<string, any> { return Astro.locals.runtime.env; }
+// "Today" is fixed at build time (site timezone), then every deploy recomputes it.
 export function todayIn(tz = 'America/New_York'): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
-export function siteToday(Astro: { locals: any }) { return todayIn(getEnv(Astro).SITE_TZ || 'America/New_York'); }
+export const siteToday = (): string => todayIn((typeof process !== 'undefined' && process.env?.SITE_TZ) || 'America/New_York');
 
 // ---------- date helpers (all UTC-safe, dates are 'YYYY-MM-DD') ----------
 const utc = (d: string) => new Date(d + 'T00:00:00Z');
@@ -88,74 +88,41 @@ export function starterHelp(answer: string, starters: string[]) {
 }
 export const hintOf = (p: Puzzle, i: number) => (p as any)[`hint${i + 1}`] as string;
 
-// ---------- queries (public queries only ever see puzzles dated <= today) ----------
-const COLS = '*';
-export async function getLatestTwo(db: D1Database, today: string): Promise<{ today: Puzzle | null; yesterday: Puzzle | null }> {
-  const { results } = await db.prepare(`SELECT ${COLS} FROM puzzles WHERE date <= ? ORDER BY date DESC LIMIT 2`).bind(today).all<Puzzle>();
-  return { today: results[0] ?? null, yesterday: results[1] ?? null };
+// ---------- data: src/data/answers.json is the single source of truth ----------
+export const ALL: Puzzle[] = (answersJson as Puzzle[]).slice().sort((x, y) => (x.date < y.date ? 1 : -1)); // newest first
+export const published = (today: string): Puzzle[] => ALL.filter((p) => p.date <= today);       // future dates stay hidden
+export const toRow = (p: Puzzle): Row => ({ date: p.date, puzzle: p.puzzle, answer: p.answer, difficulty: p.difficulty });
+
+export function getLatestTwo(today: string, list: Puzzle[] = ALL) {
+  const pub = list.filter((p) => p.date <= today).sort((x, y) => (x.date < y.date ? 1 : -1));
+  return { today: pub[0] ?? null, yesterday: pub[1] ?? null };
 }
-export async function getRows(db: D1Database, today: string): Promise<Row[]> {
-  const { results } = await db.prepare('SELECT date, puzzle, answer, difficulty FROM puzzles WHERE date <= ? ORDER BY date DESC').bind(today).all<Row>();
-  return results;
+export const getRows = (today: string): Row[] => published(today).map(toRow);
+export const getRange = (start: string, end: string, today: string): Row[] => published(today).filter((p) => p.date >= start && p.date <= end).map(toRow);
+export function getNeighbors(date: string, today: string) {
+  const pub = published(today);                         // newest first
+  const i = pub.findIndex((p) => p.date === date);
+  return { prev: pub[i + 1] ?? null, next: i > 0 ? pub[i - 1] : null };
 }
-export async function getRange(db: D1Database, start: string, end: string, today: string): Promise<Row[]> {
-  const hi = end < today ? end : today;
-  const { results } = await db.prepare('SELECT date, puzzle, answer, difficulty FROM puzzles WHERE date >= ? AND date <= ? ORDER BY date DESC').bind(start, hi).all<Row>();
-  return results;
+export function getUnused(today: string): { unused: string[]; total: number } {
+  const used = new Set(published(today).map((p) => p.answer));
+  const all = [...new Set([...(pool as string[]), ...ALL.map((p) => p.answer)])].sort();
+  return { unused: all.filter((w) => !used.has(w)), total: all.length };
 }
-export async function getByDate(db: D1Database, date: string, today: string): Promise<Puzzle | null> {
-  if (date > today) return null;
-  return (await db.prepare('SELECT * FROM puzzles WHERE date = ?').bind(date).first<Puzzle>()) ?? null;
-}
-export async function getByWord(db: D1Database, word: string, today: string): Promise<Puzzle[]> {
-  const { results } = await db.prepare('SELECT * FROM puzzles WHERE answer = ? AND date <= ? ORDER BY date DESC').bind(word.toUpperCase(), today).all<Puzzle>();
-  return results;
-}
-export async function getNeighbors(db: D1Database, date: string, today: string) {
-  const prev = await db.prepare('SELECT date, puzzle FROM puzzles WHERE date < ? ORDER BY date DESC LIMIT 1').bind(date).first<{ date: string; puzzle: number }>();
-  const next = await db.prepare('SELECT date, puzzle FROM puzzles WHERE date > ? AND date <= ? ORDER BY date ASC LIMIT 1').bind(date, today).first<{ date: string; puzzle: number }>();
-  return { prev, next };
-}
-export async function getUnused(db: D1Database, today: string): Promise<{ unused: string[]; total: number }> {
-  const { results } = await db.prepare('SELECT word FROM word_pool WHERE word NOT IN (SELECT answer FROM puzzles WHERE date <= ?) ORDER BY word').bind(today).all<{ word: string }>();
-  const t = await db.prepare('SELECT COUNT(*) AS n FROM word_pool').first<{ n: number }>();
-  return { unused: results.map((r) => r.word), total: t?.n ?? 0 };
-}
-export async function getMonthsWithData(db: D1Database, today: string): Promise<string[]> {
-  const { results } = await db.prepare('SELECT DISTINCT substr(date,1,7) AS ym FROM puzzles WHERE date <= ? ORDER BY ym DESC').bind(today).all<{ ym: string }>();
-  return results.map((r) => r.ym);
-}
-// ---------- admin ----------
-export async function adminList(db: D1Database): Promise<Puzzle[]> {
-  const { results } = await db.prepare('SELECT * FROM puzzles ORDER BY date DESC').all<Puzzle>();
-  return results;
+export function getMonthsWithData(today: string): string[] {
+  return [...new Set(published(today).map((p) => p.date.slice(0, 7)))].sort().reverse();
 }
 export const FIELDS = ['date','puzzle','answer','difficulty','difficulty_comment','hint1','hint2','hint3','hint4','hint5','hint6','hint7','definition','part_of_speech','example'] as const;
 
 export function validatePuzzle(raw: any): { ok: true; value: Puzzle } | { ok: false; error: string } {
   const v: any = {};
   for (const f of FIELDS) v[f] = typeof raw?.[f] === 'string' ? raw[f].trim() : raw?.[f] ?? '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date) || fmtMedium(v.date).includes('NaN') || isNaN(utc(v.date).getTime())) return { ok: false, error: 'Date must be a valid date.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date) || isNaN(utc(v.date).getTime()) || utc(v.date).toISOString().slice(0, 10) !== v.date) return { ok: false, error: 'Date must be a valid date.' };
   v.puzzle = Number(v.puzzle);
   if (!Number.isInteger(v.puzzle) || v.puzzle < 1) return { ok: false, error: 'Puzzle number must be a positive whole number.' };
   v.answer = String(v.answer).toUpperCase();
   if (!/^[A-Z]{5}$/.test(v.answer)) return { ok: false, error: 'Answer must be exactly 5 letters (A-Z).' };
-  if (!DIFFICULTIES.includes(v.difficulty)) return { ok: false, error: 'Pick a difficulty from the list.' };
+  if (!(DIFFICULTIES as readonly string[]).includes(v.difficulty)) return { ok: false, error: 'Pick a difficulty from the list.' };
   for (const f of FIELDS) if (typeof v[f] === 'string' && v[f].length > 2000) return { ok: false, error: `${f} is too long.` };
   return { ok: true, value: v as Puzzle };
-}
-export async function savePuzzle(db: D1Database, p: Puzzle, originalDate?: string): Promise<string | null> {
-  const clash = await db.prepare('SELECT date FROM puzzles WHERE (puzzle = ? OR date = ?) AND date != ?').bind(p.puzzle, p.date, originalDate ?? '').first<{ date: string }>();
-  if (clash) return `Another entry already uses that ${clash.date === p.date ? 'date' : 'puzzle number'} (${clash.date}). Edit that entry from the list instead.`;
-  const cols = FIELDS.join(','), qs = FIELDS.map(() => '?').join(',');
-  const vals = FIELDS.map((f) => (p as any)[f]);
-  if (originalDate) {
-    const exists = await db.prepare('SELECT date FROM puzzles WHERE date = ?').bind(originalDate).first();
-    if (!exists) return 'The entry you were editing no longer exists.';
-    await db.prepare(`UPDATE puzzles SET ${FIELDS.map((f) => `${f}=?`).join(',')}, updated_at=datetime('now') WHERE date=?`).bind(...vals, originalDate).run();
-  } else {
-    await db.prepare(`INSERT INTO puzzles (${cols}) VALUES (${qs})`).bind(...vals).run();
-  }
-  await db.prepare('INSERT OR IGNORE INTO word_pool (word) VALUES (?)').bind(p.answer).run();
-  return null;
 }

@@ -3,19 +3,18 @@ import Layout from '../layouts/Layout.astro';
 import Tiles from '../components/Tiles.astro';
 import Badge from '../components/Badge.astro';
 import { STARTERS } from '../data/static';
-import { getDB, siteToday, getByWord, getNeighbors, letterStats, starterHelp, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const raw = Astro.params.word ?? '';
-if (!/^[A-Za-z]{5}$/.test(raw)) return new Response('Not found', { status: 404 });
-if (raw !== raw.toUpperCase()) return Astro.redirect(wordUrl(raw), 301);
-const hits = await getByWord(db, raw, t);
-if (!hits.length) return new Response('Not found', { status: 404 });
+import { siteToday, published, getNeighbors, letterStats, starterHelp, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl } from '../lib/puzzles';
+export function getStaticPaths() {
+  const pub = published(siteToday());              // newest first
+  return [...new Set(pub.map((p) => p.answer))].map((w) => ({ params: { word: w }, props: { hits: pub.filter((p) => p.answer === w) } }));
+}
+const t = siteToday();
+const { hits } = Astro.props;
 const p = hits[0];
-const { next } = await getNeighbors(db, p.date, t);
+const { next } = getNeighbors(p.date, t);
 const isLatest = !next;                                  // today's word: don't give it away in metadata
 const ls = letterStats(p.answer);
 const help = starterHelp(p.answer, STARTERS.map((s) => s.w));
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 const word = p.answer;
 const title = `${word} Wordle Word – Meaning, Letters & When It Was the Answer`;
 const desc = isLatest ? `Word insights for the Wordle answer of ${fmtMedium(p.date)} (puzzle #${p.puzzle}): meaning, letter breakdown and helpful starting words.` : `${word} was the Wordle answer on ${fmtMedium(p.date)} (puzzle #${p.puzzle}). See its meaning, part of speech, letter breakdown and the starting words that would have helped.`;

@@ -1,11 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PuzzleTable from '../components/PuzzleTable.astro';
-import { getDB, siteToday, getRows, getMonthsWithData, monthUrl, monthName, parts } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const rows = await getRows(db, t);
-const months = await getMonthsWithData(db, t);
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+import { siteToday, getRows, getMonthsWithData, monthUrl, monthName, parts } from '../lib/puzzles';
+const t = siteToday();
+const rows = getRows(t);
+const months = getMonthsWithData(t);
 ---
 <Layout title="Wordle Answer Archive – Every Past Wordle Answer | Wordle Word Today" description={`Search every past Wordle answer by date, puzzle number or word. ${rows.length} answers, newest first, with difficulty ratings.`} nav="archive" path="/archive">
   <section class="py-8">

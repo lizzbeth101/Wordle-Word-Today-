@@ -2,9 +2,12 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import tailwind from '@astrojs/tailwind';
 
+// Static site. Only /api/admin and /admin/preview run on demand (they are marked prerender = false).
 export default defineConfig({
-  output: 'server',
-  adapter: cloudflare({ platformProxy: { enabled: true } }),
+  output: 'static',
+  adapter: cloudflare({ imageService: 'passthrough' }),
   integrations: [tailwind({ applyBaseStyles: false })],
-  security: { checkOrigin: true },
+  build: { format: 'file' },
+  trailingSlash: 'never',
+  session: { driver: 'memory' },
 });

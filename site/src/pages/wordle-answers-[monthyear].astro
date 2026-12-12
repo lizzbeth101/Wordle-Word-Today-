@@ -1,16 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PuzzleTable from '../components/PuzzleTable.astro';
-import { getDB, siteToday, getRange, parseMonthSlug, monthUrl, addDays } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const m = parseMonthSlug(Astro.params.monthyear ?? '');
-if (!m) return new Response('Not found', { status: 404 });
-if (m.start > t) return new Response('Not found', { status: 404 });
-if (Astro.url.pathname !== monthUrl(m.start)) return Astro.redirect(monthUrl(m.start), 301);
-const rows = await getRange(db, m.start, m.end, t);
-if (!rows.length) return new Response('Not found', { status: 404 });
+import { siteToday, getRange, getMonthsWithData, parseMonthSlug, monthUrl, monthSlug, addDays } from '../lib/puzzles';
+export function getStaticPaths() {
+  return getMonthsWithData(siteToday()).map((ym) => ({ params: { monthyear: monthSlug(`${ym}-01`) } }));
+}
+const t = siteToday();
+const m = parseMonthSlug(Astro.params.monthyear)!;
+const rows = getRange(m.start, m.end, t);
 const prev = addDays(m.start, -1), next = addDays(m.end, 1);
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 const pill = 'focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-4 py-2 text-[var(--forest)]';
 ---
 <Layout title={`Wordle Answers ${m.label} – All ${rows.length} Daily Answers`} description={`Every Wordle answer from ${m.label}: ${rows.length} puzzles from #${rows[rows.length - 1].puzzle} to #${rows[0].puzzle}, with dates and difficulty ratings.`} nav="archive" path={monthUrl(m.start)}>

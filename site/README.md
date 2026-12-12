@@ -1,30 +1,31 @@
-# Wordle Word Today — Astro + Cloudflare Pages + D1
+# Wordle Word Today — Astro + Cloudflare Pages (no database)
 
-Server-rendered Astro on Cloudflare Pages. All puzzle data lives in D1, so **Publish in /admin is live instantly — no rebuild**.
+All answers live in ONE file: `src/data/answers.json`. Every page (Today, Yesterday, Archive, This Week,
+per-answer, per-word, per-month, Unused Words, sitemap) is generated from it at build time.
 
-## One-time setup
+## Publishing
+`/admin` (password only) edits `answers.json` by committing it to your GitHub repo. Cloudflare Pages sees the
+commit and redeploys (about 1-2 minutes). Today/Yesterday/Archive roll automatically on each deploy:
+"Today" = newest entry dated on or before the build date (site timezone); Yesterday = the one before it.
+Entries dated in the future stay hidden until the first deploy on/after that date.
+You can also edit `answers.json` by hand and push — same result.
+
+## Deploy
+1. Push this project to GitHub. In Cloudflare: Workers & Pages -> Create -> Pages -> connect the repo.
+   Build command `npm run build`, output directory `dist`.
+2. Settings -> Variables and Secrets (Production):
+   - `ADMIN_PASSWORD`  your admin password (secret)
+   - `GITHUB_TOKEN`    fine-grained token, only this repo, permission "Contents: Read and write" (secret)
+   - `GITHUB_REPO`     `owner/repo`
+   - `GITHUB_BRANCH`   branch Cloudflare deploys (default `main`)
+   - `SITE_TZ`         optional, default `America/New_York`: decides when "today" rolls over
+3. Optional: a daily Cloudflare Pages "Deploy hook" triggered by a cron service so scheduled (future-dated) entries go live on their date even if you don't publish that day.
+
+## Local
 ```bash
 npm install
-npx wrangler d1 create wordle-db          # copy the database_id into wrangler.toml
-npm run db:init                           # creates tables (remote)
-npm run db:seed                           # seeds the answer pool + the 7 answers from the old homepage
+npm run dev        # static pages work immediately; for /admin copy .env.example to .env and fill it in
+npm run build
 ```
-Then in Cloudflare: Pages -> Create project -> connect your GitHub repo.
-- Build command: `npm run build`   Output directory: `dist`
-- Settings -> Bindings -> D1 database: variable `DB` -> `wordle-db`
-- Settings -> Variables and Secrets -> add secret `ADMIN_PASSWORD` (your admin password)
-- Optional variable `SITE_TZ` (default `America/New_York`): the timezone that decides when "today" rolls over.
-
-## Local development
-```bash
-cp .dev.vars.example .dev.vars            # set ADMIN_PASSWORD
-npm run db:init:local && npm run db:seed:local
-npm run build && npm run preview          # http://localhost:8788
-```
-
-## How it works
-- Today / Yesterday = the two newest puzzles dated on or before "today" (site timezone). Publishing a new day rolls the old Today into Yesterday automatically. Future-dated puzzles stay hidden (and 404) until their date.
-- Archive, per-answer, per-word, per-month, this-week, unused-words and sitemap are generated from D1 on request.
-- Unused words = `word_pool` (original Wordle answer list) minus every published answer. Publishing adds the answer to the pool if missing.
-- /admin also has edit/delete for past days and a bulk import (`YYYY-MM-DD, puzzle#, ANSWER, Difficulty`).
-- About/Contact/Privacy/Terms/Starting Words text lives in `src/data/pages/*.json`, converted directly from your Word files.
+Only `/api/admin` and `/admin/preview` run on demand; everything else is static HTML.
+Unlimited uses `public/words.json` (random word, never reads answers.json). The same file is the pool for the Unused Words page.

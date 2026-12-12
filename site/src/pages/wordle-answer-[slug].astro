@@ -1,16 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PuzzleBlocks from '../components/PuzzleBlocks.astro';
-import { getDB, siteToday, getByDate, getNeighbors, parseAnswerSlug, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl, monthName, parts, addDays } from '../lib/puzzles';
-const db = getDB(Astro), t = siteToday(Astro);
-const date = parseAnswerSlug(Astro.params.slug ?? '');
-const p = date ? await getByDate(db, date, t) : null;
-if (!p) return new Response('Not found', { status: 404 });
-if (Astro.url.pathname !== answerUrl(p.date)) return Astro.redirect(answerUrl(p.date), 301);
-const { prev, next } = await getNeighbors(db, p.date, t);
+import { siteToday, published, getNeighbors, answerSlug, fmtLong, fmtMedium, answerUrl, wordUrl, monthUrl, monthName, parts, addDays } from '../lib/puzzles';
+export function getStaticPaths() {
+  return published(siteToday()).map((p) => ({ params: { slug: answerSlug(p.date) }, props: { p } }));
+}
+const t = siteToday();
+const { p } = Astro.props;
+const { prev, next } = getNeighbors(p.date, t);
 const isToday = p.date === t || !next;                    // latest published puzzle is "today"
 const past = !isToday;
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 const title = past ? `Wordle Answer ${fmtMedium(p.date)} – Puzzle #${p.puzzle} (${p.answer}) Hints & Answer` : `Wordle Answer ${fmtMedium(p.date)} – Puzzle #${p.puzzle} Hints & Answer`;
 const desc = past ? `The Wordle answer for ${fmtLong(p.date)} (puzzle #${p.puzzle}) was ${p.answer}. See all 7 hints and the ${p.difficulty} difficulty rating.` : `Hints and the answer for the ${fmtLong(p.date)} Wordle (puzzle #${p.puzzle}). Reveal each clue at your own pace.`;
 const mon = `${monthName(p.date)} ${parts(p.date).y}`;
