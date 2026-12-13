@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-13",
+    "puzzle": 2003,
+    "answer": "REMAP",
+    "difficulty": "Medium",
+    "difficulty_comment": "REMAP is a relatively approachable answer, thanks to its familiar letters and straightforward spelling. It contains two vowels, has no repeated letters, and uses a common consonant pattern, making it easier to narrow down than trickier recent answers like AGAVE and ZILCH. Players averaged approximately 4.3 guesses in Standard Mode and 4.1 guesses in Hard Mode, while the NYT's internal paid testers needed an average of 5 out of 6 guesses. Although the testers found it challenging, its familiar vocabulary and lack of unusual letter combinations made it a fairly manageable puzzle for many players.",
+    "hint1": "2 vowels (A & E)",
+    "hint2": "R",
+    "hint3": "P",
+    "hint4": "No, all five letters are different.",
+    "hint5": "E",
+    "hint6": "To change, rearrange, or assign new positions or routes to something, such as locations, keys, or computer functions.",
+    "hint7": "What you do when you reassign a keyboard key to perform a different function from its original purpose.",
+    "definition": "Remap (verb) means to assign new positions, routes, functions, or relationships to something by changing its existing arrangement. It is commonly used in technology, computing, navigation, and planning. For example, remapping a keyboard involves changing the functions assigned to particular keys, while remapping a road network involves reorganizing routes or updating a map to reflect new locations and connections. The word can also describe changing how information, data, or controls are organized to suit a different purpose. In simple terms, to remap something is to create a new arrangement or assignment for it without necessarily changing the things themselves.",
+    "part_of_speech": "Verb: To change or rearrange the positions, routes, or functions assigned to something.",
+    "example": "The city plans to remap its bus routes to improve public transport."
+  },
+  {
     "date": "2026-12-12",
     "puzzle": 2002,
     "answer": "AGAVE",
