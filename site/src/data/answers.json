@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-14",
+    "puzzle": 2004,
+    "answer": "VISTA",
+    "difficulty": "Hard",
+    "difficulty_comment": "VISTA is a moderately challenging answer, partly because it begins with the less frequently used letter V. Although the word contains two familiar vowels and has no repeated letters, its combination of consonants may have made it difficult to narrow down. Its meaning is also less common in everyday conversation than simpler words describing views or scenery. Players familiar with the word may have found it relatively straightforward, while others might have needed several guesses to uncover the correct combination.",
+    "hint1": "2 Vowels (I & A)",
+    "hint2": "V",
+    "hint3": "A",
+    "hint4": "No, all five letters are different.",
+    "hint5": "I",
+    "hint6": "A beautiful or extensive view of a landscape or scenery, often seen from a high or open position.",
+    "hint7": "You might enjoy this when looking out from a mountaintop, overlooking a valley, or admiring a scenic coastline.",
+    "definition": "Vista (noun) refers to a pleasing, extensive, or unobstructed view of a landscape, scenery, or distant surroundings, often seen through an open space or from an elevated position. It is commonly used to describe beautiful natural views, such as mountains, valleys, forests, coastlines, and rolling countryside. A vista can also refer to a long, narrow view framed by buildings, trees, or other objects, creating a clear visual perspective into the distance. Beyond its literal meaning, the word can be used figuratively to describe a broad range of possibilities, opportunities, or future prospects. For example, a new career opportunity may open up an exciting vista of possibilities.",
+    "part_of_speech": "Noun: A pleasing or wide view of a natural landscape or surrounding area.",
+    "example": "We stopped at the hilltop to admire the beautiful vista."
+  },
+  {
     "date": "2026-12-13",
     "puzzle": 2003,
     "answer": "REMAP",
