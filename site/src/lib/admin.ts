@@ -42,7 +42,7 @@ export async function loadAnswers(ctx: { locals: any }) {
 export async function saveAnswers(ctx: { locals: any }, list: Puzzle[], sha: string, message: string) {
   const c = cfg(ctx);
   const sorted = list.slice().sort((a, b) => (a.date < b.date ? 1 : -1));        // newest first
-  const clean = sorted.map((p) => { const o: any = {}; for (const f of FIELDS) o[f] = (p as any)[f]; return o; });
+  const clean = sorted.map((p) => { const o: any = {}; for (const f of FIELDS) { const val = (p as any)[f]; if (f === 'publish_at' && !val) continue; o[f] = val; } return o; });
   const r = await gh(c, { method: 'PUT', body: JSON.stringify({ message, content: b64enc(JSON.stringify(clean, null, 2) + '\n'), sha, branch: c.branch }) });
   if (r.status === 409 || r.status === 422) throw new Error('answers.json changed while you were editing. Reload the admin and try again.');
   if (!r.ok) throw new Error(`GitHub write failed (${r.status}). The token needs "Contents: read and write" on the repo.`);

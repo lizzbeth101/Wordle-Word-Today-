@@ -13,16 +13,22 @@ export const POST: APIRoute = async (ctx) => {
     const tz = env(ctx).SITE_TZ || 'America/New_York';
     if (b.op === 'ping') return j({ ok: true });
     const { list, sha } = await loadAnswers(ctx);
-    if (b.op === 'list') return j({ ok: true, list: list.slice().sort((a, c) => (a.date < c.date ? 1 : -1)), today: todayIn(tz) });
+    if (b.op === 'list') return j({ ok: true, list: list.slice().sort((a, c) => (a.date < c.date ? 1 : -1)), today: todayIn(tz), now: new Date().toISOString() });
 
     if (b.op === 'upsert') {
-      const v = validatePuzzle(b.puzzle);
-      if (!v.ok) return j({ error: v.error }, 400);
       const orig = typeof b.originalDate === 'string' && b.originalDate ? b.originalDate : undefined;
+      const prev = orig ? list.find((x) => x.date === orig) : undefined;
+      const pz = { ...(b.puzzle || {}) };
+      // Go-live: 'now' = immediately, 'schedule' = at publish_at (sent as an ISO UTC time), 'keep' = unchanged
+      if (b.mode === 'now') pz.publish_at = new Date().toISOString();
+      else if (b.mode === 'schedule') { if (!pz.publish_at) return j({ error: 'Pick a date and time to schedule.' }, 400); }
+      else pz.publish_at = prev?.publish_at ?? '';
+      const v = validatePuzzle(pz);
+      if (!v.ok) return j({ error: v.error }, 400);
       const err = clashes(list, v.value, orig); if (err) return j({ error: err }, 409);
       if (orig && !list.some((x) => x.date === orig)) return j({ error: 'The entry you were editing no longer exists.' }, 404);
       const next = orig ? list.map((x) => (x.date === orig ? v.value : x)) : [...list, v.value];
-      await saveAnswers(ctx, next, sha, `Admin: ${orig ? 'update' : 'publish'} puzzle #${v.value.puzzle} (${v.value.date})`);
+      await saveAnswers(ctx, next, sha, `Admin: ${b.mode === 'schedule' ? 'schedule' : orig ? 'update' : 'publish'} puzzle #${v.value.puzzle} (${v.value.date})${b.mode === 'schedule' ? ' for ' + v.value.publish_at : ''}`);
       return j({ ok: true });
     }
     if (b.op === 'delete') {

@@ -29,3 +29,11 @@ npm run build
 ```
 Only `/api/admin` and `/admin/preview` run on demand; everything else is static HTML.
 Unlimited uses `public/words.json` (random word, never reads answers.json). The same file is the pool for the Unused Words page.
+
+## Scheduling (GMT+3)
+In /admin choose "Publish immediately" or "Schedule for a specific time (GMT+3)". Each entry stores `publish_at` (UTC) in answers.json.
+An entry is hidden everywhere (pages, archive, sitemap) until its time has passed at build time.
+To make scheduled entries appear on time, copy `.github/workflows/scheduled-publish.yml` to the repo root and set:
+- GitHub repo variable `SITE_URL` (e.g. https://wordleword.today); optional variable `ANSWERS_PATH` if not `site/src/data/answers.json`
+- GitHub repo secret `CF_DEPLOY_HOOK` = a Cloudflare Pages deploy hook URL (Pages -> Settings -> Builds -> Deploy hooks)
+The workflow runs every 5 minutes and only triggers a deploy when a scheduled time has passed since the live site was built (it reads /build.json).

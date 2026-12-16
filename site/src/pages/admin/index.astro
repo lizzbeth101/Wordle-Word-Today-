@@ -16,7 +16,7 @@ const lab = 'block text-xs font-bold uppercase tracking-wide text-[#666]';
   </section>
   <section id="app" hidden class="py-8">
       <h1 class="font-display text-center text-[clamp(2rem,7vw,3rem)] font-black">Admin</h1>
-      <p class="mt-2 text-center text-sm text-[#666]">Publish saves <code>src/data/answers.json</code> to GitHub and Cloudflare Pages redeploys (usually 1–2 minutes). Site date today: <strong id="site-today">…</strong></p>
+      <p class="mt-2 text-center text-sm text-[#666]">Publish saves <code>src/data/answers.json</code> to GitHub and Cloudflare Pages redeploys (usually 1–2 minutes). Times below are GMT+3. Site date today: <strong id="site-today">…</strong></p>
 
       <form id="f" method="post" action="/admin/preview" target="_blank" class="mt-6 rounded-3xl border border-[var(--line)] bg-white p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2"><h2 id="form-title" class="font-display text-2xl font-black">New puzzle</h2><button type="button" id="btn-reset" class="focus-ring hidden rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-bold">Cancel editing</button></div>
@@ -38,6 +38,19 @@ const lab = 'block text-xs font-bold uppercase tracking-wide text-[#666]';
           <div><label class={lab} for="part_of_speech">Part of speech</label><input class={inp} id="part_of_speech" name="part_of_speech" /></div>
           <div><label class={lab} for="example">Example sentence</label><input class={inp} id="example" name="example" /></div>
         </div>
+        <fieldset class="mt-6 rounded-2xl border border-[var(--line)] p-4">
+          <legend class="px-2 text-sm font-bold">When should it go live?</legend>
+          <div class="flex flex-col gap-2 text-sm font-semibold">
+            <label class="flex items-center gap-2"><input type="radio" name="mode" value="now" checked /> Publish immediately</label>
+            <label class="flex items-center gap-2"><input type="radio" name="mode" value="schedule" /> Schedule for a specific time (GMT+3)</label>
+            <label id="keep-wrap" hidden class="flex items-center gap-2"><input type="radio" name="mode" value="keep" /> <span id="keep-text">Keep the current go-live time</span></label>
+          </div>
+          <div id="sched-wrap" hidden class="mt-3">
+            <label class={lab} for="publish_local">Go-live date &amp; time (GMT+3 / Nairobi time)</label>
+            <input class={`${inp} max-w-xs`} id="publish_local" type="datetime-local" />
+            <p class="mt-2 text-xs text-[#666]">Until then the answer stays hidden everywhere on the site. It goes live on the first deploy after this time (the scheduled-publish workflow starts that deploy automatically).</p>
+          </div>
+        </fieldset>
         <div class="mt-6 flex flex-wrap items-center gap-3">
           <button type="submit" class="focus-ring rounded-full border-2 border-[var(--forest)] bg-white px-5 py-2.5 text-sm font-bold text-[var(--forest)]">Preview homepage</button>
           <button type="button" id="btn-publish" class="focus-ring rounded-full bg-[var(--forest)] px-6 py-2.5 text-sm font-bold text-white">Publish</button>
@@ -47,7 +60,7 @@ const lab = 'block text-xs font-bold uppercase tracking-wide text-[#666]';
 
       <div class="mt-8 rounded-3xl border border-[var(--line)] bg-white p-4 sm:p-6">
         <h2 class="font-display text-2xl font-black">All puzzles</h2>
-        <p class="mt-1 text-sm text-[#666]">Edit to fix a typo, or delete a day. Future-dated entries stay hidden until the first deploy on or after their date.</p>
+        <p class="mt-1 text-sm text-[#666]">Edit to fix a typo, or delete a day. Scheduled entries stay hidden until their go-live time.</p>
         <div class="mt-3 overflow-x-auto"><table class="w-full min-w-[520px] text-left text-sm"><thead><tr class="border-b border-[var(--line)] text-xs uppercase tracking-wide text-[#777]"><th class="px-2 py-2">Date</th><th class="px-2 py-2">#</th><th class="px-2 py-2">Answer</th><th class="px-2 py-2">Difficulty</th><th class="px-2 py-2"></th></tr></thead><tbody id="list"></tbody></table></div>
       </div>
 

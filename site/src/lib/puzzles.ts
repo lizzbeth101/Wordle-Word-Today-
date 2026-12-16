@@ -5,6 +5,7 @@ export type Puzzle = {
   date: string; puzzle: number; answer: string; difficulty: string; difficulty_comment: string;
   hint1: string; hint2: string; hint3: string; hint4: string; hint5: string; hint6: string; hint7: string;
   definition: string; part_of_speech: string; example: string;
+  publish_at?: string;            // ISO UTC go-live time. Missing = legacy entry that goes live on its date.
 };
 export type Row = Pick<Puzzle, 'date' | 'puzzle' | 'answer' | 'difficulty'>;
 
@@ -90,11 +91,15 @@ export const hintOf = (p: Puzzle, i: number) => (p as any)[`hint${i + 1}`] as st
 
 // ---------- data: src/data/answers.json is the single source of truth ----------
 export const ALL: Puzzle[] = (answersJson as Puzzle[]).slice().sort((x, y) => (x.date < y.date ? 1 : -1)); // newest first
-export const published = (today: string): Puzzle[] => ALL.filter((p) => p.date <= today);       // future dates stay hidden
+// An entry is live once its publish_at time has passed (at build time). Entries without publish_at go live on their date.
+const NOW = new Date().toISOString();
+export const isLive = (p: Puzzle, today: string) => (p.publish_at ? p.publish_at <= NOW : p.date <= today);
+export const published = (today: string): Puzzle[] => ALL.filter((p) => isLive(p, today));       // scheduled entries stay hidden until due
+export const buildTime = () => NOW;
 export const toRow = (p: Puzzle): Row => ({ date: p.date, puzzle: p.puzzle, answer: p.answer, difficulty: p.difficulty });
 
 export function getLatestTwo(today: string, list: Puzzle[] = ALL) {
-  const pub = list.filter((p) => p.date <= today).sort((x, y) => (x.date < y.date ? 1 : -1));
+  const pub = list.filter((p) => isLive(p, today)).sort((x, y) => (x.date < y.date ? 1 : -1));
   return { today: pub[0] ?? null, yesterday: pub[1] ?? null };
 }
 export const getRows = (today: string): Row[] => published(today).map(toRow);
@@ -112,7 +117,7 @@ export function getUnused(today: string): { unused: string[]; total: number } {
 export function getMonthsWithData(today: string): string[] {
   return [...new Set(published(today).map((p) => p.date.slice(0, 7)))].sort().reverse();
 }
-export const FIELDS = ['date','puzzle','answer','difficulty','difficulty_comment','hint1','hint2','hint3','hint4','hint5','hint6','hint7','definition','part_of_speech','example'] as const;
+export const FIELDS = ['date','puzzle','answer','difficulty','difficulty_comment','hint1','hint2','hint3','hint4','hint5','hint6','hint7','definition','part_of_speech','example','publish_at'] as const;
 
 export function validatePuzzle(raw: any): { ok: true; value: Puzzle } | { ok: false; error: string } {
   const v: any = {};
@@ -123,6 +128,7 @@ export function validatePuzzle(raw: any): { ok: true; value: Puzzle } | { ok: fa
   v.answer = String(v.answer).toUpperCase();
   if (!/^[A-Z]{5}$/.test(v.answer)) return { ok: false, error: 'Answer must be exactly 5 letters (A-Z).' };
   if (!(DIFFICULTIES as readonly string[]).includes(v.difficulty)) return { ok: false, error: 'Pick a difficulty from the list.' };
+  if (v.publish_at) { const t = Date.parse(String(v.publish_at)); if (isNaN(t)) return { ok: false, error: 'Go-live time is not a valid date/time.' }; v.publish_at = new Date(t).toISOString(); }
   for (const f of FIELDS) if (typeof v[f] === 'string' && v[f].length > 2000) return { ok: false, error: `${f} is too long.` };
   return { ok: true, value: v as Puzzle };
 }
