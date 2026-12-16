@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-16",
+    "puzzle": 2006,
+    "answer": "LAYUP",
+    "difficulty": "Hard+",
+    "difficulty_comment": "LAYUP was a somewhat tricky answer because, although it uses familiar letters, its combination may not have been immediately obvious to many players. The ending UP could have made it harder to narrow down the possibilities. The word is also strongly associated with basketball, so players unfamiliar with the sport or its terminology might have struggled to recognize its meaning.",
+    "hint1": "2 vowels (A & U)",
+    "hint2": "L",
+    "hint3": "P",
+    "hint4": "No, all five letters are different.",
+    "hint5": "A",
+    "hint6": "A close-range basketball shot made by moving toward the basket and gently putting the ball into the hoop, usually off the backboard.",
+    "hint7": "In basketball, this is one of the first scoring techniques beginners learn, often involving a few steps toward the hoop before releasing the ball.",
+    "definition": "Layup (noun) is a basketball shot taken from close range, usually by moving toward the basket, taking a few steps, and gently guiding the ball into the hoop, often using the backboard for assistance. It is one of the most fundamental scoring techniques in basketball and is commonly performed while running or jumping near the basket. Players typically approach from either side, take their final steps, jump off one foot, and release the ball with one hand. Layups are especially useful during fast breaks and when a player gets past defenders to reach the basket. Outside basketball, the term can also refer informally to something that is very easy to accomplish, as in the expression \"a layup,\" meaning an effortless opportunity or task.",
+    "part_of_speech": "Noun: A basketball shot taken close to the basket, usually by jumping and guiding the ball off the backboard.",
+    "example": "The player dribbled past his defender and finished with a smooth layup."
+  },
+  {
     "date": "2026-12-15",
     "puzzle": 2005,
     "answer": "AFIRE",
