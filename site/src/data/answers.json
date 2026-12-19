@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-19",
+    "puzzle": 2009,
+    "answer": "STUCK",
+    "difficulty": "Easy",
+    "difficulty_comment": "STUCK was a relatively easy answer because it uses familiar letters and has a straightforward spelling. However, its combination of consonants, particularly the consecutive CK at the end, may have made it slightly harder to identify. The word is commonly used in everyday conversation, which gives players an advantage once they uncover a few correct letters. Overall, it was a fairly manageable puzzle, although finding the right letter arrangement could still take several guesses.",
+    "hint1": "1 vowel (U)",
+    "hint2": "S",
+    "hint3": "K",
+    "hint4": "No, all five letters are different.",
+    "hint5": "T",
+    "hint6": "Unable to move, escape, or make progress, or firmly fixed in a particular position.",
+    "hint7": "You might use this word to describe a car trapped in mud or someone who cannot find a solution to a difficult problem",
+    "definition": "Stuck (adjective and verb) describes a state of being unable to move, escape, or make progress, or something that has become firmly fixed in a particular position. It is the past tense and past participle of the verb stick, which means to attach, fasten, or become fixed to a surface or object. The word is commonly used to describe physical situations, such as a vehicle trapped in mud, a door that will not open, or an object lodged in a tight space. It can also describe mental or difficult circumstances, such as being unable to solve a problem, make a decision, or move forward with a task. In everyday conversation, stuck often conveys a sense of being trapped, restricted, or unable to find a way forward.",
+    "part_of_speech": "Adjective and verb: As an adjective, it describes something that is unable to move or become free. As a verb, it is the past tense and past participle of stick, meaning to become fixed, trapped, or unable to move.",
+    "example": "The car got stuck in the thick mud after the heavy rain.",
+    "publish_at": "2026-12-19T05:33:59.280Z"
+  },
+  {
     "date": "2026-12-18",
     "puzzle": 2008,
     "answer": "TREAD",
